@@ -29,7 +29,15 @@ module Keycloak::UserClient
                  lastname : String? = nil,
                  search : String? = nil,
                  username : String? = nil) : Int32
-    get_path(url("/users/count"), "user count", Int32)
+    path = url("/users/count",
+      email: email,
+      emailVerified: email_verified,
+      enabled: enabled,
+      firstName: firstname,
+      lastName: lastname,
+      search: search,
+      username: username)
+    get_path(path, "user count", Int32)
   end
 
   def get_user(id : String, klass = Representation::User)
@@ -143,7 +151,7 @@ module Keycloak::UserClient
   # Get sessions associated with the user
   #
   # * `id` the id of the user
-  def user_sessions(id : String) : Representation::UserSession
-    get_path(url("/{realm}/users/{id}/sessions"), "user session", Representation::UserSession)
+  def user_sessions(id : String) : Array(Representation::UserSession)
+    get_path(url("/users/#{id}/sessions"), "user session", Array(Representation::UserSession))
   end
 end

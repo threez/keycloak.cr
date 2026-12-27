@@ -2,25 +2,25 @@ require "./base"
 
 class Keycloak::Representation::User < Keycloak::Representation::Base
   @[JSON::Field(key: "access")]
-  property access : Hash(String, Bool) { }
+  property access : Hash(String, Bool) { {} of String => Bool }
 
   @[JSON::Field(key: "attributes")]
-  property attributes : Hash(String, Array(String)) { }
+  property attributes : Hash(String, Array(String)) { {} of String => Array(String) }
 
   @[JSON::Field(key: "clientConsents")]
-  property client_consents : Array(UserConsent) { }
+  property client_consents : Array(UserConsent) { [] of UserConsent }
 
   @[JSON::Field(key: "clientRoles")]
-  property client_roles : Hash(String, String) { } # TODO: which type is correct here?
+  property client_roles : Hash(String, Array(String)) { {} of String => Array(String) }
 
   @[JSON::Field(key: "createdTimestamp", converter: Time::EpochMillisConverter)]
   property created_timestamp : Time?
 
   @[JSON::Field(key: "credentials")]
-  property credentials : Array(Credential) { }
+  property credentials : Array(Credential) { [] of Credential }
 
   @[JSON::Field(key: "disableableCredentialTypes")]
-  property disableable_credential_types : Array(String) { }
+  property disableable_credential_types : Array(String) { [] of String }
 
   @[JSON::Field(key: "email")]
   property email : String?
@@ -32,7 +32,7 @@ class Keycloak::Representation::User < Keycloak::Representation::Base
   property enabled : Bool?
 
   @[JSON::Field(key: "federatedIdentities")]
-  property federated_identities : Array(FederatedIdentity) { }
+  property federated_identities : Array(FederatedIdentity) { [] of FederatedIdentity }
 
   @[JSON::Field(key: "federationLink")]
   property federation_link : String?
@@ -56,10 +56,10 @@ class Keycloak::Representation::User < Keycloak::Representation::Base
   property origin : String?
 
   @[JSON::Field(key: "realmRoles")]
-  property realm_roles : Array(String) { }
+  property realm_roles : Array(String) { [] of String }
 
   @[JSON::Field(key: "requiredActions")]
-  property required_actions : Array(String) { }
+  property required_actions : Array(String) { [] of String }
 
   @[JSON::Field(key: "self")]
   property self : String?

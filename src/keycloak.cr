@@ -11,7 +11,7 @@ require "./keycloak/client/*"
 # in keycloak via the admin API. With this additional functionality, not
 # directly provided can be implemented with ease.
 module Keycloak
-  VERSION = "0.1.4"
+  VERSION = "0.2.0"
 
   # Base for all keycloak errors, simplifies "catch all" handling
   class Error < Exception; end
@@ -43,6 +43,7 @@ module Keycloak
 
     @token : OAuth2::AccessToken?
     @token_valid_until : Time?
+    @http_client : HTTP::Client?
 
     # Create a new client based on the given url, client and secret.
     #
@@ -56,7 +57,7 @@ module Keycloak
 
     # Create a new client using an already existing OIDC client.
     def initialize(@client : OIDC::Client)
-      @base = @client.config.issuer.gsub("/realms", "/admin/realms")
+      @base = @client.config.issuer.sub(%r{/realms/([^/]+)/?\z}, "/admin/realms/\\1")
     end
 
     private def delete_path(path : String, desc : String)
@@ -116,12 +117,15 @@ module Keycloak
     end
 
     private def with_http_client(&block : (HTTP::Client) -> _)
-      with_token do |token|
+      with_token do
         http_client = @http_client ||= begin
           host = uri.hostname || raise Error.new("invalid issuer url: missing host")
-          HTTP::Client.new(host, tls: (uri.scheme == "https"))
+          tls = uri.scheme == "https"
+          client = HTTP::Client.new(host, uri.port, tls: tls)
+          # registered once, always uses the current token
+          client.before_request { |request| @token.try &.authenticate(request, tls) }
+          client
         end
-        token.authenticate(http_client)
         block.call(http_client)
       end
     end

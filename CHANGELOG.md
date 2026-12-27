@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+### Fixed
+
+- The client ignored the port of the issuer URL, so a Keycloak on e.g. port 8080
+  could not be used.
+- The admin URL was wrong when `/realms` occurred more than once in the issuer,
+  e.g. for a host or realm whose name starts with `realms`.
+- `user_count` ignored all criteria and always counted every user.
+- `group_members` ignored `brief`, `first` and `max`, so only the first 100 members
+  could be read.
+- `user_sessions` requested a URL with literal `{realm}` and `{id}` placeholders and
+  could never succeed. It now returns an array, as the API does.
+- Every request registered another callback on the HTTP client, so memory use and
+  the time per request kept growing.
+- `client_roles` of users and groups is a map of role name lists. Parsing a user or
+  group that has client roles raised an error.
+- Reading a collection such as `User#attributes` or `Group#sub_groups` did not
+  compile.
+
 ## [0.1.2] - 2026-10-11
 
 ### Changed
