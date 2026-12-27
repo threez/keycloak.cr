@@ -23,5 +23,5 @@ class Keycloak::Representation::UserSession < Keycloak::Representation::Base
   property remember_me : Bool?
 
   @[JSON::Field(key: "clients")]
-  property clients : Hash(String, String) { }
+  property clients : Hash(String, String) { {} of String => String }
 end

@@ -8,7 +8,7 @@ class Keycloak::Representation::UserConsent < Keycloak::Representation::Base
   property created_date : Time?
 
   @[JSON::Field(key: "grantedClientScopes")]
-  property granted_client_scopes : Array(String) { }
+  property granted_client_scopes : Array(String) { [] of String }
 
   @[JSON::Field(key: "lastUpdatedDate", converter: Time::EpochMillisConverter)]
   property last_updated_date : Time?

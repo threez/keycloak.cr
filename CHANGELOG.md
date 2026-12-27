@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   could never succeed. It now returns an array, as the API does.
 - Every request registered another callback on the HTTP client, so memory use and
   the time per request kept growing.
+- `client_roles` of users and groups is a map of role name lists. Parsing a user or
+  group that has client roles raised an error.
+- Reading a collection such as `User#attributes` or `Group#sub_groups` did not
+  compile.
 
 ## [0.1.2] - 2026-10-11
 

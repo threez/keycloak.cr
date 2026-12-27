@@ -117,3 +117,18 @@ describe Keycloak::Client do
     end
   end
 end
+
+describe Keycloak::Representation do
+  it "parses client roles" do
+    json = %({"id":"1","clientRoles":{"realm-management":["view-users"]}})
+    Keycloak::Representation::Group.from_json(json).client_roles.should eq({"realm-management" => ["view-users"]})
+    Keycloak::Representation::User.from_json(json).client_roles.should eq({"realm-management" => ["view-users"]})
+  end
+
+  it "defaults collections to empty" do
+    user = Keycloak::Representation::User.new
+    user.attributes.should be_empty
+    user.realm_roles.should be_empty
+    user.client_consents.should be_empty
+  end
+end
