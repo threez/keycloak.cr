@@ -68,6 +68,26 @@ describe Keycloak::Client do
     end
   end
 
+  it "passes the criteria to user_count" do
+    with_stub do |stub, client|
+      stub.reply = {200, "2"}
+      client.user_count(email: "a@b.c", email_verified: true, enabled: false,
+        firstname: "f", lastname: "l", search: "s", username: "u").should eq(2)
+      query = URI.parse(stub.requests.first[1]).query_params
+      query.to_h.should eq({
+        "email" => "a@b.c", "emailVerified" => "true", "enabled" => "false",
+        "firstName" => "f", "lastName" => "l", "search" => "s", "username" => "u",
+      })
+    end
+  end
+
+  it "passes pagination to group_members" do
+    with_stub do |stub, client|
+      client.group_members("g", brief: true, first: 10, max: 5)
+      stub.requests.first[1].should eq("/admin/realms/test/groups/g/members?briefRepresentation=true&first=10&max=5")
+    end
+  end
+
   it "uses a new token once the old one expired" do
     with_stub do |stub, client|
       stub.expires_in = 0

@@ -55,7 +55,9 @@ module Keycloak::GroupClient
                     brief : Bool? = nil,
                     first : Int32? = nil,
                     max : Int32? = nil) : Array(Representation::User)
-    get_path(url("/groups/#{id}/members"), "group members", Array(Representation::User))
+    path = url("/groups/#{id}/members", briefRepresentation: brief,
+      first: first, max: max)
+    get_path(path, "group members", Array(Representation::User))
   end
 
   def add_user_to_group(*, user_id : String, group_id : String)
