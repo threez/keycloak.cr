@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `user_count` ignored all criteria and always counted every user.
 - `group_members` ignored `brief`, `first` and `max`, so only the first 100 members
   could be read.
+- `user_sessions` requested a URL with literal `{realm}` and `{id}` placeholders and
+  could never succeed. It now returns an array, as the API does.
 
 ## [0.1.2] - 2026-10-11
 

@@ -151,7 +151,7 @@ module Keycloak::UserClient
   # Get sessions associated with the user
   #
   # * `id` the id of the user
-  def user_sessions(id : String) : Representation::UserSession
-    get_path(url("/{realm}/users/{id}/sessions"), "user session", Representation::UserSession)
+  def user_sessions(id : String) : Array(Representation::UserSession)
+    get_path(url("/users/#{id}/sessions"), "user session", Array(Representation::UserSession))
   end
 end

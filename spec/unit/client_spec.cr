@@ -88,6 +88,16 @@ describe Keycloak::Client do
     end
   end
 
+  it "fetches the sessions of a user" do
+    with_stub do |stub, client|
+      stub.reply = {200, %([{"id":"s1","userId":"u1","start":1700000000000,"clients":{"c":"web"}}])}
+      sessions = client.user_sessions("u1")
+      stub.requests.first[1].should eq("/admin/realms/test/users/u1/sessions")
+      sessions.first.id.should eq("s1")
+      sessions.first.start.should eq(Time.unix(1_700_000_000))
+    end
+  end
+
   it "uses a new token once the old one expired" do
     with_stub do |stub, client|
       stub.expires_in = 0
