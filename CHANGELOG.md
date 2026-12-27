@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
 ### Fixed
 
 - The client ignored the port of the issuer URL, so a Keycloak on e.g. port 8080
