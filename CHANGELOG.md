@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   could be read.
 - `user_sessions` requested a URL with literal `{realm}` and `{id}` placeholders and
   could never succeed. It now returns an array, as the API does.
+- Every request registered another callback on the HTTP client, so memory use and
+  the time per request kept growing.
 
 ## [0.1.2] - 2026-10-11
 

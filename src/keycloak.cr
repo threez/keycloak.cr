@@ -43,6 +43,7 @@ module Keycloak
 
     @token : OAuth2::AccessToken?
     @token_valid_until : Time?
+    @http_client : HTTP::Client?
 
     # Create a new client based on the given url, client and secret.
     #
@@ -116,12 +117,15 @@ module Keycloak
     end
 
     private def with_http_client(&block : (HTTP::Client) -> _)
-      with_token do |token|
+      with_token do
         http_client = @http_client ||= begin
           host = uri.hostname || raise Error.new("invalid issuer url: missing host")
-          HTTP::Client.new(host, uri.port, tls: (uri.scheme == "https"))
+          tls = uri.scheme == "https"
+          client = HTTP::Client.new(host, uri.port, tls: tls)
+          # registered once, always uses the current token
+          client.before_request { |request| @token.try &.authenticate(request, tls) }
+          client
         end
-        token.authenticate(http_client)
         block.call(http_client)
       end
     end

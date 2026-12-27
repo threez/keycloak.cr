@@ -98,6 +98,14 @@ describe Keycloak::Client do
     end
   end
 
+  it "does not pile up request callbacks" do
+    with_stub do |stub, client|
+      5.times { client.users }
+      client.@http_client.as(HTTP::Client).@before_request.as(Array).size.should eq(1)
+      stub.requests.each(&.[2]["Authorization"].should(start_with("Bearer token-")))
+    end
+  end
+
   it "uses a new token once the old one expired" do
     with_stub do |stub, client|
       stub.expires_in = 0
