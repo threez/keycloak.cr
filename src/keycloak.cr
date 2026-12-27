@@ -56,7 +56,7 @@ module Keycloak
 
     # Create a new client using an already existing OIDC client.
     def initialize(@client : OIDC::Client)
-      @base = @client.config.issuer.gsub("/realms", "/admin/realms")
+      @base = @client.config.issuer.sub(%r{/realms/([^/]+)/?\z}, "/admin/realms/\\1")
     end
 
     private def delete_path(path : String, desc : String)

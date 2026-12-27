@@ -61,6 +61,13 @@ describe Keycloak::Client do
     end
   end
 
+  it "only rewrites the realm part of the issuer" do
+    with_stub("/realms-proxy/realms/realms") do |stub, client|
+      client.users
+      stub.requests.first[1].should eq("/realms-proxy/admin/realms/realms/users")
+    end
+  end
+
   it "uses a new token once the old one expired" do
     with_stub do |stub, client|
       stub.expires_in = 0

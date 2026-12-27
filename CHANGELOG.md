@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The client ignored the port of the issuer URL, so a Keycloak on e.g. port 8080
   could not be used.
+- The admin URL was wrong when `/realms` occurred more than once in the issuer,
+  e.g. for a host or realm whose name starts with `realms`.
 
 ## [0.1.2] - 2026-10-11
 
