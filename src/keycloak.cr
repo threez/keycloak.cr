@@ -119,7 +119,7 @@ module Keycloak
       with_token do |token|
         http_client = @http_client ||= begin
           host = uri.hostname || raise Error.new("invalid issuer url: missing host")
-          HTTP::Client.new(host, tls: (uri.scheme == "https"))
+          HTTP::Client.new(host, uri.port, tls: (uri.scheme == "https"))
         end
         token.authenticate(http_client)
         block.call(http_client)

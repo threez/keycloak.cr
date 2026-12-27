@@ -1,0 +1,74 @@
+# Specs against a local stub server, they don't need a Keycloak instance:
+#
+#     crystal spec spec/unit
+require "spec"
+require "http/server"
+require "../../src/keycloak"
+
+class StubKeycloak
+  getter requests = [] of {String, String, HTTP::Headers}
+  property reply : {Int32, String} = {200, "[]"}
+  property expires_in = 60
+
+  def initialize(@realm_path = "/realms/test")
+    @server = HTTP::Server.new { |context| handle(context) }
+    @address = @server.bind_tcp("127.0.0.1", 0)
+    spawn { @server.listen }
+    Fiber.yield
+  end
+
+  def close
+    @server.close
+  end
+
+  def issuer
+    "http://#{@address}#{@realm_path}"
+  end
+
+  def client
+    Keycloak::Client.new("#{issuer}/.well-known/openid-configuration", "id", "secret")
+  end
+
+  private def handle(context)
+    path = context.request.path
+    if path.ends_with?("/openid-configuration")
+      context.response.print({issuer: issuer, authorization_endpoint: "#{issuer}/auth",
+                              token_endpoint: "#{issuer}/token", jwks_uri: "#{issuer}/certs"}.to_json)
+    elsif path.ends_with?("/token")
+      context.response.print({access_token: "token-#{Random.rand(1_000_000)}", expires_in: expires_in}.to_json)
+    else
+      @requests << {context.request.method, URI.parse(context.request.resource).request_target, context.request.headers}
+      context.response.status_code = reply[0]
+      context.response.print reply[1]
+    end
+  end
+end
+
+private def with_stub(*args, &)
+  stub = StubKeycloak.new(*args)
+  begin
+    yield stub, stub.client
+  ensure
+    stub.close
+  end
+end
+
+describe Keycloak::Client do
+  it "connects to the port of the issuer" do
+    with_stub do |stub, client|
+      client.users(max: 1).should be_empty
+      stub.requests.first[1].should eq("/admin/realms/test/users?max=1")
+    end
+  end
+
+  it "uses a new token once the old one expired" do
+    with_stub do |stub, client|
+      stub.expires_in = 0
+      client.users
+      sleep 1.millisecond
+      client.users
+      tokens = stub.requests.map(&.[2]["Authorization"])
+      tokens[0].should_not eq(tokens[1])
+    end
+  end
+end
